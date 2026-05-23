@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>U.S. Air Combat Command - Ramstein Flag 2026 </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <img src="./resource/logo.png" alt="ACC logo" class="logo">
+            <h1 style="color: black;">U.S. Air Combat Command - Ramstein Flag 2026</h1>
+        </div>
+
+        <div class="topbar-actions">
+            <button type="button" id="toggle-bgm" aria-label="Mute music">&#128266;</button>
+            <button type="button" id="show-rules">Rules</button>
+            <button type="button" id="new-game">New Game</button>
+        </div>
+    </header>
+
+    <main class="game-layout">
+
+        <div class="battlefield">
+            <div class="player-label player-label-p1" id="label-p1">
+
+                <span class="label-force" id="label-force-p1">P1: United States Air Force</span>
+            </div>
+
+            <div id="board" class="board" aria-label="Aircraft Chess board, 8 by 8 grid">
+                <!-- Cells injected by main.js -->
+            </div>
+
+            <div class="player-label player-label-p2" id="label-p2">
+
+                <span class="label-force" id="label-force-p2">P2: Intruder Force</span>
+            </div>
+        </div>
+
+        <aside class="info-panel">
+
+            <section id="status-panel" aria-live="polite">
+                <p>Turn: <strong id="current-player">Player 1</strong></p>
+
+                <div class="timer-display" id="timer-display" aria-label="Turn timer">
+                    <div class="lcd-panel">
+                        <div class="lcd-digits-wrap">
+                            <span class="lcd-ghost-digits" aria-hidden="true">88</span>
+                            <span class="lcd-digits" id="timer-digits">90</span>
+                        </div>
+                        <span class="lcd-unit">SEC</span>
+                    </div>
+                    <div class="timer-track" role="progressbar" aria-valuemin="0" aria-valuemax="90" aria-valuenow="90"
+                        aria-label="Time remaining" id="timer-track">
+                        <div class="timer-fill" id="timer-fill"></div>
+                    </div>
+                </div>
+
+                <p id="status-message">Click a piece to select</p>
+
+                <div class="tanker-summary" aria-label="Tanker cargo status">
+                    <p><span id="tname-p1">Player 1</span> tanker: <span id="tanker-status-p1" class="tanker-cargo">empty</span></p>
+                    <p><span id="tname-p2">Player 2</span> tanker: <span id="tanker-status-p2" class="tanker-cargo">empty</span></p>
+                </div>
+
+                <div id="ranking-board" class="ranking-board" aria-label="Session ranking">
+                    <!-- populated by main.js -->
+                </div>
+
+                <div style="margin-top:16px;">
+                    <button type="button" id="skip-deploy">
+                        Skip Tanker Disconnection
+                    </button>
+                </div>
+
+            </section>
+
+            <section class="captured-column" aria-label="Player 1 lost pieces">
+                <h2 id="cap-title-p1">Player 1 lost</h2>
+                <ul id="captured-p1" class="captured-list"></ul>
+            </section>
+
+            <section class="captured-column" aria-label="Player 2 lost pieces">
+                <h2 id="cap-title-p2">Player 2 lost</h2>
+                <ul id="captured-p2" class="captured-list"></ul>
+            </section>
+
+        </aside>
+
+    </main>
+
+    <div id="game-over-overlay" hidden role="alertdialog" aria-labelledby="winner-message" aria-modal="true">
+        <div class="overlay-content">
+            <h2 id="winner-message"></h2>
+            <button type="button" id="new-game-overlay">Play Again</button>
+        </div>
+    </div>
+
+    <div id="name-entry-modal" role="dialog" aria-labelledby="name-entry-title" aria-modal="true">
+        <div class="name-entry-content">
+            <h2 id="name-entry-title">Commander Identification</h2>
+            <p class="name-entry-subtitle">Enter callsigns before the mission begins</p>
+            <div class="name-entry-fields">
+                <label for="name-p1">Player 1 Callsign</label>
+                <input type="text" id="name-p1" placeholder="Player 1" maxlength="20" autocomplete="off">
+                <label for="name-p2">Player 2 Callsign</label>
+                <input type="text" id="name-p2" placeholder="Player 2" maxlength="20" autocomplete="off">
+            </div>
+            <button type="button" id="confirm-names">Confirm</button>
+        </div>
+    </div>
+
+    <div id="rules-modal" hidden role="dialog" aria-labelledby="rules-title" aria-modal="true">
+        <div class="rules-content">
+            <h2 id="rules-title">Mission Brief</h2>
+
+            <p class="welcome-message">
+                Commanders, welcome to <strong>Ramstein Flag</strong>.
+                Your mission objectives are detailed below.
+            </p>
+
+            <section class="rules-section">
+                <h3>Objective</h3>
+                <p>Capture the opposing <strong>Command</strong> aircraft to win the war.</p>
+            </section>
+
+            <section class="rules-section">
+                <h3>Aircrafts</h3>
+                <div class="piece-rules">
+                    <div class="piece-rule">
+                        <img src="resource/p1_fighter.png" alt="">
+                        <img src="resource/p2_fighter.png" alt="">
+                        <div>
+                            <strong>Fighter</strong>
+                            <p>L-shape jump (like a chess knight). The only piece that can jump over others.</p>
+                        </div>
+                    </div>
+                    <div class="piece-rule">
+                        <img src="resource/p1_bomber.png" alt="">
+                        <img src="resource/p2_bomber.png" alt="">
+                        <div>
+                            <strong>Bomber</strong>
+                            <p>Slides up to 3 squares orthogonally. Must rest one turn between moves.</p>
+                        </div>
+                    </div>
+                    <div class="piece-rule">
+                        <img src="resource/p1_recon.png" alt="">
+                        <img src="resource/p2_recon.png" alt="">
+                        <div>
+                            <strong>Recon</strong>
+                            <p>Slides up to 3 squares diagonally.</p>
+                        </div>
+                    </div>
+                    <div class="piece-rule">
+                        <img src="resource/p1_tanker.png" alt="">
+                        <img src="resource/p2_tanker.png" alt="">
+                        <div>
+                            <strong>Tanker</strong>
+                            <p>Moves up to 2 squares in any direction. Can carry one friendly piece (except Command)
+                                across the board.</p>
+                        </div>
+                    </div>
+                    <div class="piece-rule">
+                        <img src="resource/p1_command.png" alt="">
+                        <img src="resource/p2_command.png" alt="">
+                        <div>
+                            <strong>Command</strong>
+                            <p>Moves 1 square in any direction. Protect it at all costs — losing it ends the game.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="rules-section">
+                <h3>Special Rules</h3>
+                <ul>
+                    <li><strong>Boarding:</strong> Move a Fighter, Bomber, or Recon onto your own Tanker to load it. The
+                        Tanker stays put; the boarded piece becomes cargo.</li>
+                    <li><strong>Deploy Phase:</strong> When your loaded Tanker moves, you must drop the passenger on an
+                        adjacent square — or skip with the "Skip" button.</li>
+                    <li><strong>Bomber Cooldown:</strong> A Bomber that just moved shows an "X" badge and must rest for
+                        one of its owner's turns.</li>
+                </ul>
+            </section>
+
+            <section class="rules-section">
+                <h3>Scoring</h3>
+                <p>Each captured piece earns you points:</p>
+                <ul>
+                    <li><strong>Fighter / Recon:</strong> 2 pts each</li>
+                    <li><strong>Bomber:</strong> 3 pts</li>
+                    <li><strong>Tanker:</strong> 4 pts</li>
+                    <li><strong>Command:</strong> 10 pts (and you win the round)</li>
+                </ul>
+                <p>Scores persist across games. The player with the lower score starts each
+                    new game.</p>
+            </section>
+
+            <section class="rules-section">
+                <h3>Controls</h3>
+                <ul>
+                    <li>Click your aircraft to <strong>select</strong> — green dots show legal moves.</li>
+                    <li>Click a highlighted square to <strong>move</strong> there.</li>
+                    <li>Move onto an enemy aircraft to <strong>capture</strong> it.</li>
+                </ul>
+            </section>
+
+            <button type="button" id="close-rules" class="primary-btn">Start Playing</button>
+        </div>
+    </div>
+
+    <audio id="bgm" src="resource/videoplayback.mp3" loop preload="auto"></audio>
+    <script type="module" src="main.js"></script>
+</body>
+
+</html>
